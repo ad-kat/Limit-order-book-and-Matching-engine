@@ -1,8 +1,10 @@
 # C++ build artifacts
 build/
+build-*/
 *.o
 *.a
 *:Zone.Identifier
+benches/
 
 # Python
 __pycache__/
@@ -39,3 +41,4 @@ build/
 .env.local
 *.tar.gz
 google-cloud-sdk/
+.claude/

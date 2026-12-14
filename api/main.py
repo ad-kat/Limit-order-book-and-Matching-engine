@@ -83,7 +83,7 @@ async def _maybe_broadcast_commentary(book, event_type: str):
     _last_commentary_time = now
     state = _commentary_state
     try:
-        text = await get_commentary(
+        text, provider = await get_commentary(
             symbol=state["current_symbol"],
             best_bid=book.best_bid,
             best_ask=book.best_ask,
@@ -96,6 +96,7 @@ async def _maybe_broadcast_commentary(book, event_type: str):
             "symbol": state["current_symbol"],
             "text": text,
             "event": event_type,
+            "provider": provider,
         })
     except Exception as e:
         logger.warning(f"[commentary] broadcast failed: {e}")

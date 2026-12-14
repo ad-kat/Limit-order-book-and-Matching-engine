@@ -63,7 +63,7 @@ export default function Commentary({ commentary }) {
         </span>
       </div>
 
-      {/* Gemini badge */}
+      {/* Provider badge */}
       <div style={{
         flexShrink: 0,
         fontSize: 10,
@@ -72,7 +72,9 @@ export default function Commentary({ commentary }) {
         marginTop: 2,
         opacity: 0.6,
       }}>
-        gemini-flash
+        {displayed.provider === 'groq'   ? 'groq · gpt-oss-20b'  :
+         displayed.provider === 'gemini' ? 'gemini-flash'         :
+         displayed.provider === 'cached' ? 'cached'               : 'ai'}
       </div>
     </div>
   )
