@@ -1,8 +1,8 @@
 # Limit Order Book & Matching Engine
 
-[![CI](https://github.com/ad-kat/LimitOrderBookandMatchingEngine/actions/workflows/ci.yml/badge.svg)](https://github.com/ad-kat/LimitOrderBookandMatchingEngine/actions/workflows/ci.yml)
+[![CI](https://github.com/ad-kat/Limit-order-book-and-Matching-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/ad-kat/Limit-order-book-and-Matching-engine/actions/workflows/ci.yml)
 
-A C++20 price-time priority matching engine capable of ~1.9M operations/sec with sub-microsecond median latency. The C++ engine is the actual project — FastAPI, React dashboard, LLM commentary agent, and synthetic market data feed are demonstration infrastructure layered on top.
+A C++20 price-time priority matching engine capable of ~1.9M operations/sec with sub-microsecond median latency. The C++ engine is the actual project - FastAPI, React dashboard, LLM commentary agent, and synthetic market data feed are demonstration infrastructure layered on top.
 
 **Live demo:** [lob-matching-engine.vercel.app](https://lob-matching-engine.vercel.app) · **API:** [ad-kat-lob-engine.hf.space](https://ad-kat-lob-engine.hf.space)
 
@@ -19,7 +19,7 @@ A C++20 price-time priority matching engine capable of ~1.9M operations/sec with
 | Operations | 1,000,000 |
 | RNG seed | 42 (deterministic) |
 
-> Benchmark environment: GCC 13.3, CMake 3.28, C++20, flags: `-O3 -DNDEBUG`. Run `./build/lob --bench 1000000` to reproduce. CPU model not pinned — rerun on target hardware for authoritative numbers.
+> Benchmark environment: GCC 13.3, CMake 3.28, C++20, flags: `-O3 -DNDEBUG`. Run `./build/lob --bench 1000000` to reproduce. CPU model not pinned - rerun on target hardware for authoritative numbers.
 
 ---
 
@@ -37,11 +37,11 @@ A C++20 price-time priority matching engine capable of ~1.9M operations/sec with
 
 ## Why these data structures
 
-The cancel path is where most LOB implementations get it wrong. A naïve approach scans the price-level queue linearly — O(n) per cancel, which falls apart under real order churn.
+The cancel path is where most LOB implementations get it wrong. A naïve approach scans the price-level queue linearly - O(n) per cancel, which falls apart under real order churn.
 
-Here, each resting order is indexed in `unordered_map<OrderId, list::iterator>`. Cancellation is O(1): look up the iterator, call `list::erase()`, done. `std::list` is the right structure because erase-by-iterator is O(1) and does not invalidate other iterators — something `std::deque` cannot offer.
+Here, each resting order is indexed in `unordered_map<OrderId, list::iterator>`. Cancellation is O(1): look up the iterator, call `list::erase()`, done. `std::list` is the right structure because erase-by-iterator is O(1) and does not invalidate other iterators - something `std::deque` cannot offer.
 
-Price levels live in `std::map<int64_t, Level>` (bids with `std::greater<>` for descending order), keeping the best bid/ask at `begin()` without manual sorting. Insertion and removal of price levels are O(log P) where P is the number of active price levels — a deliberate trade-off that keeps the design inspectable.
+Price levels live in `std::map<int64_t, Level>` (bids with `std::greater<>` for descending order), keeping the best bid/ask at `begin()` without manual sorting. Insertion and removal of price levels are O(log P) where P is the number of active price levels - a deliberate trade-off that keeps the design inspectable.
 
 A `std::shared_mutex` allows concurrent read-only best-bid/best-ask queries; matching, insertion, and cancellation hold an exclusive lock. The engine is thread-safe at the data-structure level but is not a parallel matching engine.
 
@@ -65,7 +65,7 @@ done | tee benchmark_runs.txt
 
 **Workload:** 70% limit adds · 20% cancellation attempts · 10% market orders. Limit prices 95–105, quantities 1–10. Latency sampled every 1,000th operation (~1,000 samples per run). The benchmark reports `cancel_ok` and `cancel_miss` separately because cancellations targeting orders that have already filled are counted as attempts, not hits.
 
-The benchmark does not currently calculate p99 or p99.9 — those should not be quoted until the harness is extended and rerun with a larger sample population.
+The benchmark does not currently calculate p99 or p99.9 - those should not be quoted until the harness is extended and rerun with a larger sample population.
 
 ---
 
@@ -116,7 +116,7 @@ I designed and implemented the matching-engine core and the full surrounding dem
 
 **What is not novel:** Price-time priority (FIFO) is a standard exchange matching policy. Using an ordered structure for price levels and queues for orders at a price level is a conventional LOB design. The project applies established ideas in its own implementation, using standard C++ library facilities (`std::map`, `std::list`, `std::unordered_map`, `std::shared_mutex`, `std::atomic`) and third-party libraries for infrastructure (GoogleTest, FastAPI, Pydantic, yfinance, React, Vite, Groq, Gemini).
 
-**Known limitations:** No FIX ingestion, persistence, amend/replace, IOC/FOK, iceberg orders, stop orders, auction phases, or exchange-grade risk controls. Market orders that exceed available liquidity are discarded rather than partially filled as a resting order. The API exposes best bid/ask and trades but not the full native depth, so the React visualization is a demonstration of order-book activity, not a lossless Level-2 reconstruction. All writes are serialized — this is not a lock-free or horizontally parallel matching engine.
+**Known limitations:** No FIX ingestion, persistence, amend/replace, IOC/FOK, iceberg orders, stop orders, auction phases, or exchange-grade risk controls. Market orders that exceed available liquidity are discarded rather than partially filled as a resting order. The API exposes best bid/ask and trades but not the full native depth, so the React visualization is a demonstration of order-book activity, not a lossless Level-2 reconstruction. All writes are serialized - this is not a lock-free or horizontally parallel matching engine.
 
 ---
 
@@ -124,7 +124,7 @@ I designed and implemented the matching-engine core and the full surrounding dem
 
 Three terminals. Run them in order.
 
-### Terminal 1 — C++ engine + API
+### Terminal 1 - C++ engine + API
 
 ```bash
 python3 -m venv lobenv
@@ -139,7 +139,7 @@ LOB_BINARY=./build/lob uvicorn api.main:app --reload --port 8000
 
 Swagger UI: http://localhost:8000/docs
 
-### Terminal 2 — React dashboard
+### Terminal 2 - React dashboard
 
 ```bash
 cd lob-dashboard
@@ -149,7 +149,7 @@ npm run dev
 # → http://localhost:5173
 ```
 
-### Terminal 3 — Market data feed (optional, runs automatically on HF Spaces)
+### Terminal 3 - Market data feed (optional, runs automatically on HF Spaces)
 
 ```bash
 source lobenv/bin/activate
@@ -161,7 +161,7 @@ python3 market_feed.py --ticker AAPL --speed 0.2
 Create `.env` in the project root (gitignored):
 
 ```
-GROQ_API_KEY=your_groq_key        # primary provider — free at console.groq.com, no card required
+GROQ_API_KEY=your_groq_key        # primary provider - free at console.groq.com, no card required
 GEMINI_API_KEY=your_gemini_key    # fallback; optional
 ```
 
@@ -267,24 +267,24 @@ Multi-stage: Stage 1 compiles on Ubuntu 24.04, Stage 2 copies the binary into `p
 
 ## Roadmap
 
-- [x] C++ matching engine — price-time priority FIFO, ~1.9M ops/sec, sub-µs latency
-- [x] O(1) cancel — `unordered_map<OrderId, list::iterator>` index
-- [x] Thread-safe LOB — `std::shared_mutex` for concurrent read access
-- [x] Benchmark harness — mixed workload, p50/p95 latency reporting
-- [x] GoogleTest suite — matching, FIFO priority, market orders, multi-level fills, cancel
-- [x] FastAPI layer — REST + WebSocket, async subprocess bridge
+- [x] C++ matching engine - price-time priority FIFO, ~1.9M ops/sec, sub-µs latency
+- [x] O(1) cancel - `unordered_map<OrderId, list::iterator>` index
+- [x] Thread-safe LOB - `std::shared_mutex` for concurrent read access
+- [x] Benchmark harness - mixed workload, p50/p95 latency reporting
+- [x] GoogleTest suite - matching, FIFO priority, market orders, multi-level fills, cancel
+- [x] FastAPI layer - REST + WebSocket, async subprocess bridge
 - [x] Synthetic order flow from Yahoo Finance 1-minute OHLCV bars
-- [x] Docker — multi-stage build, HuggingFace Spaces compatible
-- [x] React dashboard — live order book depth + trade tape + LLM commentary
-- [x] LLM commentary — Gemini 2.0 Flash primary, Groq/Llama-3.3-70B fallback, fingerprint cache
-- [x] Deploy — HuggingFace Spaces (API) + Vercel (dashboard)
-- [x] GitHub Actions CI — build + test on every push
-- [ ] p99/p99.9 latency sampling — requires larger sample population
-- [ ] Fix Commentary.jsx provider badge — should reflect actual provider used
-- [ ] SQLite trade log — persist sessions across restarts
-- [ ] FIX 4.2 parser — industry-standard order ingestion
+- [x] Docker - multi-stage build, HuggingFace Spaces compatible
+- [x] React dashboard - live order book depth + trade tape + LLM commentary
+- [x] LLM commentary - Gemini 2.0 Flash primary, Groq/Llama-3.3-70B fallback, fingerprint cache
+- [x] Deploy - HuggingFace Spaces (API) + Vercel (dashboard)
+- [x] GitHub Actions CI - build + test on every push
+- [ ] p99/p99.9 latency sampling - requires larger sample population
+- [ ] Fix Commentary.jsx provider badge - should reflect actual provider used
+- [ ] SQLite trade log - persist sessions across restarts
+- [ ] FIX 4.2 parser - industry-standard order ingestion
 
 ---
 
-**Adri Katyayan** — [LinkedIn](https://www.linkedin.com/in/adri-katyayan-21a0b2222/) · [GitHub](https://github.com/ad-kat)  
+**Adri Katyayan** - [LinkedIn](https://www.linkedin.com/in/adri-katyayan-21a0b2222/) · [GitHub](https://github.com/ad-kat)  
 MS Computer Science, Stony Brook University
